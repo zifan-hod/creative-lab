@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>未寄出的信</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203d50;--red:#9c3937;--paper:#fffbed;--line:#b6b7aa}
+body{margin:0;color:var(--ink);background:#c2d2d5 radial-gradient(ellipse at top,#e5ece9,transparent 74%) fixed;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{width:min(820px,92%);margin:auto;padding:36px 0}
+header,nav,.row,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1,h2,.address,strong{font-family:"STSong","SimSun",serif}
+h1{font-size:clamp(23px,4vw,32px);letter-spacing:.09em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #778e95;background:transparent;border-radius:4px;padding:7px 14px;font-size:14px}
+button:hover{background:#fff7}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #1378b3;outline-offset:3px}
+.primary{background:var(--ink);color:white;border-color:var(--ink);padding:10px 22px;font-size:16px}
+.primary:hover{background:#345970}
+.danger,#error{color:var(--red)}
+.envelope{position:relative;margin:40px auto 46px;background:repeating-linear-gradient(125deg,#a54942 0 17px,#fff9e9 17px 33px,#34566e 33px 50px,#fff9e9 50px 66px);padding:8px;transform:rotate(-1deg);box-shadow:0 20px 30px -15px #203d5066,0 2px 3px #203d5055}
+.face,dialog,article{background:repeating-linear-gradient(14deg,#66430a03 0 1px,transparent 1px 4px),var(--paper)}
+.face{padding:52px 7% 36px;box-shadow:inset 0 0 24px #8059131c}
+.zip{display:flex;gap:5px;margin-bottom:50px}
+.zip i{width:19px;height:24px;border:1.5px solid #b35149}
+.post{position:absolute;right:5%;top:8%;width:clamp(146px,32%,240px);transform:rotate(5deg)}
+.address{font-size:clamp(28px,5vw,44px);letter-spacing:.09em;border-bottom:1px solid var(--line);width:70%;padding-bottom:5px}
+.face p{margin:12px 0 26px}
+.face button{transform:rotate(1deg)}
+small,.note,footer{font-size:14px;color:#425964}
+section{border-top:3px double #738b94;padding:18px 0}
+h2{font-size:22px}
+#letters{display:grid;gap:14px;margin-top:16px}
+article{padding:16px 22px;box-shadow:0 3px 5px #203d5017;border-left:5px solid #688597}
+article.ready{border-color:var(--red)}
+article.draft{border-color:#b19059}
+.info{flex:1;min-width:min(100%,240px);overflow-wrap:anywhere}
+.status{color:var(--red);font-weight:bold;font-size:14px}
+footer{border-top:1px solid #839ba1;padding-top:14px}
+dialog{border:0;color:inherit;width:min(600px,95%);padding:26px;box-shadow:0 16px 60px #10232f52;overflow-wrap:anywhere}
+dialog::backdrop{background:#152f41a6}
+label{display:block;margin-top:14px;font-size:14px}
+input,textarea{display:block;background:transparent;border:0;border-bottom:1px solid var(--line);width:100%;min-width:0;padding:7px 0;font-size:16px}
+textarea{line-height:32px;padding:0;background:repeating-linear-gradient(transparent 0 31px,#b0b9b980 31px 32px);resize:vertical}
+img{display:block;max-width:100%;max-height:40vh;margin:12px auto}
+.actions{margin-top:20px;justify-content:flex-end}
+#bodyText{white-space:pre-wrap;line-height:2;margin:22px 0}
+#notice,#error{font-weight:bold;margin-top:10px}
+@media(max-width:540px){
+ main{padding:18px 0}
+ button{padding:7px 9px}
+ nav{gap:6px}
+ .envelope{margin:28px 0 32px;padding:6px}
+ .face{padding:30px 6% 24px}
+ .zip{gap:3px;margin-bottom:72px}
+ .zip i{width:12px;height:16px}
+ .address{width:100%}
+ dialog,article{padding:15px}
+ .face p{font-size:14px}
+}
+</style>
+<main>
+ <header>
+  <h1>未寄出的信</h1>
+  <nav><button id="backup">导出备份</button><button id="restore">导入备份</button></nav>
+  <input hidden type="file" id="json" accept=".json,application/json" style="display:none">
+ </header>
+ <div class="envelope">
+  <div class="face">
+   <div class="zip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <svg class="post" viewBox="0 0 245 142" aria-hidden="true">
+    <defs><pattern id="perf" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.6" fill="#f7ebce"/></pattern></defs>
+    <g transform="rotate(3 180 70)">
+     <path fill="url(#perf)" d="M128 0h112v136H128z"/>
+     <path fill="#f7ebce" d="M132 4h104v128H132z"/>
+     <path fill="#29506a" d="M138 10h92v116h-92z"/>
+     <circle cx="198" cy="40" r="17" fill="#ffc896"/>
+     <path d="M138 68l19-18 28 20 25-14 20 12v45h-92" fill="#8ca4a3"/>
+     <path d="M138 78l39-15 53 14v36h-92" fill="#406678"/>
+     <path d="M138 86q34-9 92 3v23h-92" fill="#183951"/>
+     <path d="M155 80l4-43h8l4 43M154 37v-6h18v6" fill="#fff2ce"/>
+     <path d="M152 31l11-8 11 8M157 55h12l1 9h-14" fill="#d56b51"/>
+     <path d="M167 34l60-13v3l-60 11" fill="#ffe8b5" opacity=".6"/>
+     <path d="M149 93h46m-16 6h42m-64 6h31" stroke="#aec7bd"/>
+     <text x="184" y="121" fill="#fff2ce" font-size="11" text-anchor="middle">时 光 邮 政</text>
+    </g>
+    <g transform="rotate(-16 106 75)" stroke="#773f38" opacity=".85" fill="none">
+     <path d="M2 55q17-9 36 0t18 0M2 65q17-9 36 0t18 0M2 75q17-9 36 0t18 0M2 85q17-9 36 0t18 0" stroke-width="2"/>
+     <circle cx="106" cy="75" r="54" stroke-width="3"/><circle cx="106" cy="75" r="49"/>
+     <path d="M55 61h102M55 89h102"/>
+     <g fill="#773f38" stroke="none" text-anchor="middle" font-weight="bold">
+      <text x="106" y="52" font-size="14">本 地</text><text id="stamp" x="106" y="80" font-size="16"/>
+      <text x="106" y="109" font-size="13">自 寄 自 收</text>
+     </g>
+    </g>
+   </svg>
+   <div class="address">致未来的我</div>
+   <p>写下今天，选个日子再拆开。也可以夹一张照片。</p>
+   <button class="primary" id="write">✎　写一封信</button>
+  </div>
+ </div>
+ <section>
+  <div class="row"><h2>我的信匣</h2><small id="size"></small></div>
+  <p role="status" id="notice"></p>
+  <div id="letters"></div>
+ </section>
+ <footer>信件只存在当前浏览器中。移动文件、清理数据或换设备前，请先导出备份。<br>拆信日期由本机时钟和页面控制，可被绕过。信件和备份均未加密，请勿存放敏感秘密。</footer>
+</main>
+<dialog id="editor" aria-labelledby="heading">
+ <div class="row"><h2 id="heading">写给未来的我</h2><button id="close">关闭</button></div>
+ <div id="fields">
+  <label>信封标题（封存后可见）<input id="title" maxlength="48" placeholder="给明年春天的我"></label>
+  <label>拆信日期（按本机日期）<input type="date" id="date" max="9999-12-31"></label>
+  <label>正文（最多 6000 字）<textarea rows="6" maxlength="6000" id="body" placeholder="今天有件小事，我怕你以后会忘记……"></textarea></label>
+  <label>夹一张本地照片（JPEG、PNG 或 WebP，最多 1 MiB）<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <small>照片按原文件保存，可能含定位信息。编码后约增加三分之一。</small>
+ </div>
+ <p id="bodyText"></p>
+ <img id="preview" alt="随信照片" hidden>
+ <button id="removePhoto">取下照片</button>
+ <p id="usage" class="note"></p>
+ <p id="error" role="alert"></p>
+ <div class="actions">
+  <button id="save">保存草稿</button><button id="seal" class="primary">封存这封信</button>
+ </div>
+</dialog>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const key = 'unsent-letters.v1'
+const limit = 4 * 1024 * 1024
+const bytes = text => new Blob([text]).size
+const volume = n => (n / 1048576).toFixed(2) + ' MiB'
+const day = d => [String(d.getFullYear()).padStart(4,'0'), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
+const today = () => day(new Date())
+const validDay = s => typeof s === 'string' && /^(?!0000)\d{4}-\d\d-\d\d$/.test(s) && day(new Date(s+'T12:00:00')) === s
+const pack = letters => JSON.stringify({version:1,letters})
+let letters = [], snapshot = null, available = false, busy = false
+let current = null, photo = '', lastDay
+
+function check(ok, message) {
+ if (!ok) throw new Error(message)
+}
+function validate(data) {
+ check(data?.version === 1 && Array.isArray(data.letters),'请选择本应用导出的第 1 版备份。')
+ const ids = new Set()
+ return data.letters.map((item,index) => {
+  const problem = '第 '+(index+1)+' 封信的格式、日期、编号或照片有误。'
+  check(item && typeof item === 'object',problem)
+  const {id,title,date,body,photo,sealed} = item
+  check(typeof id === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(id) && !ids.has(id),problem)
+  ids.add(id)
+  check(typeof sealed === 'boolean' && typeof title === 'string' && title.trim() && title.length<=48,problem)
+  check(validDay(date) && typeof body === 'string' && body.length<=6000 && (body.trim() || photo),problem)
+  check(typeof photo === 'string',problem)
+  if (photo) {
+   check(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo),problem)
+   const encoded = photo.split(',')[1]
+   check(encoded.length%4===0 && atob(encoded).length<=1048576,problem)
+  }
+  return {id,title,date,body,photo,sealed}
+ })
+}
+async function decode(src) {
+ const [type,encoded] = src.split(',')
+ const header = atob(encoded.slice(0,16))
+ const matches = (type==='data:image/png;base64' && header.startsWith('\x89PNG\r\n\x1a\n')) ||
+  (type==='data:image/jpeg;base64' && header.startsWith('\xff\xd8\xff')) ||
+  (type==='data:image/webp;base64' && header.startsWith('RIFF') && header.slice(8)==='WEBP')
+ check(matches,'照片格式与内容不符，请检查原文件。')
+ const image = new Image()
+ image.src = src
+ try { await image.decode() }
+ catch { throw Error('照片损坏或无法识别，请更换文件。') }
+}
+function parse(raw) {
+ try { return validate(JSON.parse(raw)) }
+ catch(e) {
+  if (e instanceof SyntaxError) throw Error('JSON 格式有误，请选择完整备份。')
+  throw e
+ }
+}
+function commit(next,message) {
+ const raw = pack(next)
+ check(bytes(raw)<=limit,'信匣超过 4 MiB，请缩小照片或减少信件。')
+ try {
+  check(localStorage.getItem(key)===snapshot,'信匣在另一窗口有变化，请刷新后重试。')
+  localStorage.setItem(key,raw)
+ } catch(e) {
+  if (e instanceof DOMException) throw Error('浏览器无法保存，请检查存储权限和空间，或缩小照片。')
+  throw e
+ }
+ letters = next
+ snapshot = raw
+ $('notice').textContent = message
+ render()
+}
+function render() {
+ lastDay = today()
+ $('stamp').textContent = lastDay.replaceAll('-','.')
+ $('size').textContent = letters.length+' 封　'+volume(bytes(pack(letters)))+' / 4 MiB'
+ const list = $('letters')
+ list.replaceChildren()
+ if (!letters.length && available) list.textContent = '信匣空着。写好第一封信，存为草稿或封存到约定那天。'
+ for (const item of letters) {
+  const ready = item.sealed && item.date<=lastDay
+  const card = document.createElement('article')
+  card.className = 'row '+(ready?'ready':item.sealed?'waiting':'draft')
+  card.innerHTML = '<div class="info"><span class="status"></span><h3></h3><small></small></div><button class="open"></button><button class="danger">删除</button>'
+  card.querySelector('.status').textContent = ready?'已到期':item.sealed?'尚未到期':'草稿'
+  card.querySelector('h3').textContent = item.title
+  card.querySelector('small').textContent = item.date+' 拆信'
+  const open = card.querySelector('.open')
+  open.hidden = item.sealed && !ready
+  open.textContent = ready?'拆信阅读':'继续写'
+  open.onclick = () => show(item)
+  card.querySelector('.danger').onclick = () => {
+   if (!confirm('确定永久删除'+(item.sealed?'已封存的信':'草稿')+'《'+item.title+'》？删除后只能从备份恢复。')) return
+   try { commit(letters.filter(x=>x!==item),'已删除。') }
+   catch(e) { $('notice').textContent = e.message }
+  }
+  list.append(card)
+ }
+}
+function displayPhoto() {
+ $('preview').hidden = !photo
+ if (photo) $('preview').src = photo
+ else $('preview').removeAttribute('src')
+ $('removePhoto').hidden = !photo || current?.sealed
+ $('usage').textContent = photo?'照片编码后占用 '+volume(photo.length):''
+}
+function show(item) {
+ if (busy || (item?.sealed && item.date>today())) return
+ current = item
+ const read = !!item?.sealed
+ $('heading').textContent = read?item.title:'写给未来的我'
+ $('fields').hidden = $('save').hidden = $('seal').hidden = read
+ $('bodyText').textContent = read?item.body:''
+ $('title').value = item?.title??''
+ $('body').value = item?.body??''
+ $('date').value = item?.date??today()
+ $('error').textContent = ''
+ photo = item?.photo??''
+ displayPhoto()
+ $('editor').showModal()
+}
+function pending(value) {
+ busy = value
+ for (const id of ['save','seal','photo','removePhoto','close','restore','write']) $(id).disabled = value
+}
+$('photo').onchange = async e => {
+ const file = e.target.files[0]
+ e.target.value = ''
+ if (!file) return
+ pending(true)
+ $('error').textContent = ''
+ try {
+  check(file.size<=1048576,'照片超过 1 MiB，请缩小后再选。')
+  check(['image/png','image/jpeg','image/webp'].includes(file.type),'请选择 JPEG、PNG 或 WebP。')
+  const src = await new Promise((resolve,reject)=>{
+   const reader = new FileReader()
+   reader.onload = () => resolve(reader.result)
+   reader.onerror = () => reject(Error('读取失败，请重新选择本地照片。'))
+   reader.readAsDataURL(file)
+  })
+  await decode(src)
+  photo = src
+  displayPhoto()
+ } catch(e) { $('error').textContent = e.message+' 本次选取未生效。' }
+ finally { pending(false) }
+}
+$('removePhoto').onclick = () => { photo=''; displayPhoto() }
+function save(sealed) {
+ try {
+  const title = $('title').value.trim() || '给未来的我'
+  const date = $('date').value
+  const body = $('body').value
+  check(validDay(date),'请选择有效的拆信日期。')
+  check(body.trim() || photo,'请写几句话，或夹一张照片。')
+  if (sealed) {
+   check(date>=today(),'封存时请选择今天或未来的日期。')
+   const when = date===today()?'今天即可拆信。':'到 '+date+' 才能拆信。'
+   if (!confirm('确定封存《'+title+'》？'+when+'封存后无法编辑，标题仍可见。本机计时可绕过，信件未加密。')) return
+  }
+  const id = current?.id ?? crypto.randomUUID()
+  const entry = {id,title,date,body,photo,sealed}
+  commit([entry,...letters.filter(x=>x!==current)],sealed?'已封存。':'草稿已保存。')
+  $('editor').close()
+ } catch(e) { $('error').textContent = e.message }
+}
+$('write').onclick = () => show(null)
+$('save').onclick = () => save(false)
+$('seal').onclick = () => save(true)
+function canClose() {
+ if (busy) return false
+ if (current?.sealed) return true
+ const changed = $('body').value!==(current?.body??'') || $('title').value!==(current?.title??'') ||
+  photo!==(current?.photo??'') || $('date').value!==(current?.date??lastDay)
+ return !changed || confirm('关闭会放弃未保存的修改，确定关闭？')
+}
+$('editor').oncancel = e => { if (!canClose()) e.preventDefault() }
+$('close').onclick = () => { if (canClose()) $('editor').close() }
+$('editor').onclose = () => {
+ if ($('editor').open) return
+ $('bodyText').textContent = $('body').value = $('title').value = photo = ''
+ displayPhoto()
+}
+$('backup').onclick = () => {
+ if (!confirm('备份包含所有草稿、封存正文和照片，未加密，持有人可提前阅读。确定下载？')) return
+ const link = document.createElement('a')
+ link.href = URL.createObjectURL(new Blob([pack(letters)],{type:'application/json'}))
+ link.download = '未寄出的信-'+today()+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+$('restore').onclick = () => $('json').click()
+$('json').onchange = async e => {
+ const file = e.target.files[0]
+ e.target.value = ''
+ if (!file) return
+ pending(true)
+ try {
+  check(file.size<=limit,'备份超过 4 MiB，请选择较小的备份。')
+  const incoming = parse(await file.text())
+  const known = new Map(letters.map(item=>[item.id,item]))
+  const additions = []
+  for (const item of incoming) {
+   const old = known.get(item.id)
+   if (old) {
+    check(JSON.stringify(old)===JSON.stringify(item),'同一封信有不同版本。请在独立的 HTML 副本中导入。')
+    continue
+   }
+   if (item.photo) await decode(item.photo)
+   additions.push(item)
+  }
+  if (!additions.length) { $('notice').textContent = '备份中没有新信。'; return }
+  if (confirm('将添加 '+additions.length+' 封信，跳过 '+(incoming.length-additions.length)+' 封重复信。确定导入？')) {
+   commit([...additions,...letters],'已导入 '+additions.length+' 封信。')
+  }
+ } catch(err) { $('notice').textContent = '导入失败，信匣未更改。'+err.message }
+ finally { pending(false) }
+}
+function refreshDay() {
+ if (today()!==lastDay) {
+  if (current?.sealed && current.date>today()) $('editor').close()
+  render()
+ }
+}
+setInterval(refreshDay,15000)
+window.addEventListener('focus',refreshDay)
+try {
+ snapshot = localStorage.getItem(key)
+ if (snapshot!==null) letters = parse(snapshot)
+ available = true
+} catch(e) {
+ $('notice').textContent = '无法读取本地信匣。请检查浏览器存储权限或使用文件副本恢复备份。'
+ for (const id of ['write','backup','restore']) $(id).disabled = true
+}
+render()
+</script>
+</html>

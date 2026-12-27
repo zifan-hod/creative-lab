@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>分岔路 · 平行世界人生试验室</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183e3b;--green:#155c50;--paper:#fffef8;--line:#abbcb3}
+body{margin:0;color:var(--ink);background:#f6f6ee;font:16px/1.7 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(1150px,92%);margin:auto}
+header,nav,.row,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:26px;font-weight:900;letter-spacing:2px}
+.brand span{font:14px "Microsoft YaHei",sans-serif;letter-spacing:1px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:7px;min-height:44px;padding:8px 15px;background:transparent;font-size:15px;font-weight:600}
+button:hover{background:#183e3b10}
+.outline{border-color:var(--ink)}
+.primary{background:var(--green);color:white}
+.primary:hover{background:#123f39}
+:focus-visible{outline:3px solid #ac4832;outline-offset:2px}
+.hero{text-align:center;margin:44px auto 0}
+small,footer,.muted{font-size:14px;color:#48625d}
+h1,h2,h3,p{margin:0}
+h1,h2,.story{font-family:"Songti SC",SimSun,serif}
+h1{font-size:clamp(30px,3.4vw,48px);line-height:1.4;margin:7px auto 12px;max-width:25em}
+.hero button{padding:4px 13px;text-decoration:underline;text-underline-offset:5px}
+.paths{display:block;width:100%;height:80px}
+.cards{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:22px}
+article{background:var(--paper);border:1px solid #93a8a0;border-radius:10px;overflow:hidden;box-shadow:0 4px 0 #264b4010;display:flex;flex-direction:column}
+.cover{background:var(--tint);padding:14px 22px 0;border-bottom:1px solid #183e3b33}
+.cover button{padding:6px}
+.art{width:100%;height:123px;display:block}
+h2{font-size:26px;line-height:1.4;margin:6px 0}
+.content{padding:20px 23px;display:flex;flex:1;flex-direction:column;gap:12px}
+.story{font-size:18px;line-height:1.8}
+.content button{width:100%;margin-top:auto}
+footer{margin:30px auto;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+dialog{color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:12px;width:min(620px,96vw);max-height:92dvh;padding:0}
+dialog::backdrop{background:#0c312e70}
+.head,.actions{padding:12px 22px;position:sticky;top:0;background:var(--paper);z-index:1;border-bottom:1px solid var(--line)}
+.actions{bottom:0;top:auto;border:0;border-top:1px solid var(--line)}
+.sheet{padding:20px 24px}
+label{display:block;font-weight:bold;margin:10px 0}
+input,textarea,select{display:block;width:100%;padding:10px;border-radius:6px;border:1px solid #839a90;background:white;margin-top:5px;font-weight:400}
+textarea{resize:vertical}
+fieldset,section{min-width:0;margin:17px 0;border:0;background:var(--tint,#eef2e9);border-radius:8px;padding:16px}
+h3{font-size:17px;margin:12px 0 4px}
+.error{color:#a12b21;font-size:14px}
+.log{border-left:3px solid #82ac9f;margin:16px 0;padding-left:14px}
+.log p{white-space:pre-wrap}
+.wide{width:min(1080px,96vw)}
+.compare{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:14px}
+.compare section{margin:8px 0}
+.compare section>*{min-width:0}
+@media(min-width:801px) and (max-height:950px){
+ .hero{margin-top:22px}
+ .paths{height:58px}
+ .art{height:100px}
+ .content{padding:16px 20px}
+}
+@media(max-width:800px){
+ header,nav,footer{gap:4px;flex-wrap:wrap}
+ header{padding:10px 0}
+ .brand{font-size:22px}
+ button{padding:8px 10px}
+ .hero{margin:22px auto}
+ .cards,.compare{grid-template-columns:1fr}
+ .paths{display:none}
+ .cover{position:relative;padding:14px 16px}
+ .cover h2{max-width:68%;font-size:23px}
+ .art{position:absolute;bottom:3px;right:8px;width:31%;height:66px}
+ .content,.sheet{padding:16px}
+ .head,.actions{padding:10px 14px}
+ .head h2{font-size:21px;flex:1}
+ .head button{flex-shrink:0}
+}
+</style>
+<header>
+<div class="brand"><svg width="38" height="40" viewBox="0 0 38 40" aria-hidden="true"><path d="M18 38Q20 15 4 9M18 30Q20 17 34 11M18 24L19 4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="5" cy="9" r="5" fill="#df8559"/><circle cx="19" cy="5" r="5" fill="#488776"/><circle cx="33" cy="11" r="5" fill="#e4ae40"/></svg>分岔路<span>平行世界人生试验室</span></div>
+<nav><button id="load">导入</button><button id="save">导出 JSON</button><button class="primary" id="compare">对比各条路</button></nav>
+</header>
+<main id="main"></main>
+<footer><span>所有未来情节均为虚构推演，无法预测个人命运。<br>日记与回答采用离线预设，非大模型生成。</span><span id="status" role="status"></span></footer>
+<input type="file" id="file" accept=".json,application/json" hidden style="display:none">
+<dialog id="modal" aria-labelledby="title"></dialog>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const modal = $('modal')
+const key = 'fork.lab.v1'
+const escapeHTML = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const routes = [
+ ['升学','我把读书笔记摊在窗台上。导师在页边画了个问号，我才发现，自己连题目里的一个词都没想清楚。','能把一个问题追到底','推迟进入职场，少了一段一线经验','课题和想象中差得很远','如果拿掉文凭，你还想研究这个问题吗？','先去旁听一堂课，再翻翻往届的论文。'],
+ ['就业','下午，第一份方案又被退回来了。我拉了把椅子坐到同事旁边，看她怎么把一页需求拆成三件小事。','能跟着同事做完真实项目','日程要跟着团队走','岗位的日常和招聘描述有出入','你愿意把哪一部分时间交给团队安排？','找做过这份工作的人，问问他上周三都做了什么。'],
+ ['创业','小店还没挂牌，来试用的人先问起了售后。我收起做了一半的海报，拿出纸笔，挨个记下他们担心的事。','能自己决定先解决谁的问题','要亲自接住琐碎的运营工作','愿意试用的人未必愿意长期使用','如果一直要自己处理售后，你还想开这家店吗？','做个最小样品，请一个陌生人实际试用。'],
+ ['兴趣','晚饭后，我把手机倒扣在桌上，又改了一遍昨天的作品。朋友只喜欢最早那版，我把两版都留了下来。','可以慢慢摸索自己的风格','得让出一些休息和社交时间','重复练习可能磨掉新鲜感','没有人看见作品时，你还愿意继续吗？','挑一个晚上完成一件小作品，隔天再看自己想不想改。'],
+ ['生活方式','今天我换了条路去买菜。店主记住了我常买的东西，回家时，我却很想念从前能随时约饭的朋友。','有机会重新安排日常节奏','需要重新磨合旧关系','新的作息可能很难坚持','旧生活里，哪件小事你一定要带走？','先用一个周末照着理想中的作息过一遍。']
+]
+const time = [
+ ['每周只有一个晚上','抬头一看，已经到了该收拾东西的时候。我在纸上写下下次从哪里接着做。','练习把事情拆小','每次都要花时间找回进度'],
+ ['每周能留出半天','午后还剩一段空当，我把刚才卡住的地方又试了一次。','有机会反复试错','少了一段能随意安排的周末'],
+ ['每天有整块时间','傍晚合上本子时，我才发现今天一整天都没出过门。','能连续投入','其他安排容易被挤到一边']
+]
+const support = [
+ ['独自摸索','那件拿不准的事，今天仍然没有人可以商量。','缺少外部反馈，方向可能有偏差','先找谁核对你的判断？'],
+ ['有人定期帮忙','晚上和搭档通了电话。听完我的打算，对方问我，哪一步可以先试一试。','对方未必一直有空','如果下个月对方没空，你能独自做完哪一步？']
+]
+const fresh = (name='',type=0,t=1,s=0)=>({name,type,t,s,logs:[]})
+let state = {version:1,scene:'毕业后，我想把时间花在哪里？',branches:[
+ fresh('读研，转去学建筑',0,2,1), fresh('去设计公司上班',1,1,0), fresh('和朋友开家工作室',2,2,1)
+]}
+function checkText(value,max){
+ if(typeof value!=='string'||!value.trim()||value.length>max) throw Error('请填写 1 到 '+max+' 个字符。')
+ return value.trim()
+}
+function optionIndex(value,list){
+ if(!Number.isInteger(value)||!list[value]) throw Error('路径或条件超出范围。')
+ return value
+}
+function validate(data){
+ if(data?.version!==1||!Array.isArray(data.branches)||data.branches.length<2||data.branches.length>4) throw Error('需要版本 1 的存档，含 2 至 4 条分支。')
+ const names=new Set()
+ const branches=data.branches.map(b=>{
+  const name=checkText(b?.name,32)
+  if(names.has(name)) throw Error('请给每条路起不同的名字。')
+  names.add(name)
+  const branch=fresh(name,optionIndex(b.type,routes),optionIndex(b.t,time),optionIndex(b.s,support))
+  if(!Array.isArray(b.logs)||b.logs.length>50) throw Error('每条路最多保存 50 条记录。')
+  branch.logs=b.logs.map(log=>({q:checkText(log?.q,200),a:log.a===''?'':checkText(log.a,600),context:checkText(log.context,240)}))
+  return branch
+ })
+ return {version:1,scene:checkText(data.scene,64),branches}
+}
+const colors=['#c8e4ef','#f8e5a6','#facdbb','#d9d2ed']
+const letter=i=>'ABCD'[i]
+function context(b){
+ return [routes[b.type][0],time[b.t][0],support[b.s][0]].join(' · ')
+}
+function story(b){
+ const route=routes[b.type], hours=time[b.t], help=support[b.s]
+ return {
+  diary:route[1]+hours[1]+help[1],
+  gain:route[2]+'，也'+hours[2]+'。',
+  cost:route[3]+'，'+hours[3]+'。',
+  risk:route[4]+'。'+help[2]+'。',
+  question:route[5]+help[3]
+ }
+}
+function art(type){
+ const drawings=[
+ 'M22 105L51 79 211 80 182 106Z M102 101L113 84 156 85 146 101Z M41 85V47L75 18 126 31 106 62 41 47M75 19L55 49M78 54L71 82M103 63L98 81M169 81L182 42 192 44 187 81M176 42L190 21 206 46Z M184 47L190 77M31 92L82 94M127 21L143 8M135 29L156 26',
+ 'M14 86Q104 83 222 86L218 94 18 93Z M35 94L31 116M196 94L199 116M65 70L68 17 163 20 159 72Z M74 60L76 25 155 28 152 62Z M107 72L104 82 129 82 125 72M87 82L145 82M81 53L99 38 111 48 121 41 144 55M39 84L35 61 53 61 51 84M35 65Q17 60 27 73L37 75M181 84L177 65 204 64 201 84M190 64Q158 35 183 43L191 60Q189 22 202 33L196 58Q226 32 211 56L194 65',
+ 'M23 107L219 106M43 105V45L196 45 198 105M29 45L49 15 183 17 208 45Q195 67 178 45Q165 65 149 45Q133 65 118 45Q105 65 87 45Q  73 65 59 45Q47 64 29 45M59 45L72 16M87 45L96 16M118 45L117 16M149 45L141 16M178 45L163 17M60 105V62H97V105M85 85H89M112 64H179V91H112ZM116 89L138 69M130 85L143 72M157 90V76L166 66 174 77V90',
+ 'M36 101L56 26 165 11 182 91Z M52 93L63 33 160 23 170 85Z M67 83L87 55 104 73 129 40 158 79M111 31L117 9 103 9 99 33M86 98L76 116M145 94L152 114M191 92L213 25 220 14 220 30 198 93ZM186 114L192 92 199 95Z',
+ 'M9 104Q47 43 121 86Q181 38 229 100M78 73V46L108 21 144 49 141 75M64 55L108 17 155 56M102 78V58H118V84M49 75L48 46Q24 49 41 26Q50 5 59 34Q73 50 48 46M120 86Q80 99 155 116M169 35a16 16 0 1 0 32 0a16 16 0 1 0 -32 0'
+ ]
+ return `<svg class="art" viewBox="0 0 240 125" aria-hidden="true"><circle cx="150" cy="54" r="49" fill="#fff" opacity=".42"/><path stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="${drawings[type]}"/></svg>`
+}
+function render(){
+ const count=state.branches.length
+ document.documentElement.style.setProperty('--count',count)
+ const lines=state.branches.map((_,i)=>{
+  const x=(i+.5)*1000/count
+  return `<path d="M500 9 C500 50 ${x} 22 ${x} 79" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="${x}" cy="76" r="4" fill="currentColor"/>`
+ }).join('')
+ $('main').innerHTML=`<div class="hero"><small>此刻的选择</small><h1>${escapeHTML(state.scene)}</h1>
+ <button onclick="edit()">编辑场景与分支</button><button onclick="edit(true)">新建试验</button></div>
+ <svg class="paths" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 80">${lines}<circle cx="500" cy="9" r="6" fill="currentColor"/></svg>
+ <div class="cards">${state.branches.map((b,i)=>`<article style="--tint:${colors[i]}">
+ <div class="cover"><div class="row"><b>${letter(i)} ／ ${routes[b.type][0]}</b><button onclick="edit(false,${i})">改条件</button></div>
+ <h2>${escapeHTML(b.name)}</h2>${art(b.type)}</div>
+ <div class="content"><small>虚构日记 · ${time[b.t][0]} · ${support[b.s][0]}</small>
+ <p class="story">${routes[b.type][1]}${time[b.t][1]}</p>
+ <button class="outline" onclick="openStory(${i})">看取舍，和这个我聊聊${b.logs.length?' ('+b.logs.length+')':''}</button></div></article>`).join('')}</div>`
+}
+function show(title,body,wide=false){
+ modal.className=wide?'wide':''
+ modal.innerHTML=`<div class="row head"><h2 id="title">${title}</h2><button onclick="modal.close()">关闭</button></div>${body}`
+ if(!modal.open) modal.showModal()
+ modal.scrollTop=0
+}
+function persist(){
+ try{
+  localStorage.setItem(key,JSON.stringify(state))
+  $('status').textContent='已保存在此浏览器'
+ }catch{
+  $('status').textContent='本地保存失败，请导出 JSON 备份'
+ }
+}
+function commit(next){
+ state=next
+ persist()
+ render()
+ modal.close()
+}
+function select(i,field,label,list,value){
+ return `<label>${label}<select id="${field}${i}">${list.map(([name],j)=>`<option value="${j}" ${j===value?'selected':''}>${name}</option>`).join('')}</select></label>`
+}
+function edit(create=false,focus=0){
+ const pool=create?[fresh(),fresh('',1)]:state.branches.slice()
+ function draw(index){
+  show(create?'新建试验':'编辑场景与分支',`<form id="editor"><div class="sheet">
+  <p class="muted">${create?'保存后将替换当前试验和记录，可先关闭窗口导出备份。':'修改条件后，旧问答会保留当时的假设。'} 请用虚构称呼，避免填写个人信息。</p>
+  <label>你面临什么选择？<input required id="scene" maxlength="64" placeholder="例如，留在家乡还是去外地？" value="${create?'':escapeHTML(state.scene)}"></label>
+  ${pool.map((b,i)=>`<fieldset style="--tint:${colors[i]}"><div class="row"><b>分支 ${letter(i)}</b>${pool.length>2?`<button type="button" data-remove="${i}">移除分支</button>`:''}</div>
+  <label>选择的路<input required id="name${i}" maxlength="32" value="${escapeHTML(b.name)}" placeholder="给这条路起个名字"></label>
+  ${select(i,'type','故事类型',routes,b.type)}${select(i,'t','假设能投入的时间',time,b.t)}${select(i,'s','身边的支持',support,b.s)}</fieldset>`).join('')}
+  ${pool.length<4?'<button type="button" class="outline" id="add">＋ 添加分支</button>':''}</div>
+  <div class="actions row"><span class="error" role="alert" id="error"></span><button class="primary">保存试验</button></div></form>`)
+  function read(){
+   return pool.map((b,i)=>({...fresh($('name'+i).value,+$('type'+i).value,+$('t'+i).value,+$('s'+i).value),logs:b.logs}))
+  }
+  function change(i){
+   const scene=$('scene').value
+   const drafts=read()
+   if(i===pool.length) drafts.push(fresh('',3))
+   else drafts.splice(i,1)
+   pool.splice(0,pool.length,...drafts)
+   draw(Math.min(i,pool.length-1))
+   $('scene').value=scene
+  }
+  if($('add')) $('add').onclick=()=>change(pool.length)
+  modal.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>change(+btn.dataset.remove))
+  $('editor').onsubmit=e=>{
+   e.preventDefault()
+   try{
+    const next=validate({version:1,scene:$('scene').value,branches:read()})
+    if((create||state.branches.some(b=>b.logs.length&&!pool.includes(b)))&&!confirm('保存将移除原分支及其记录，确定继续？')) return
+    commit(next)
+   }catch(error){$('error').textContent=error.message}
+  }
+  if(create&&!index) $('scene').focus()
+  else $('name'+index).focus()
+ }
+ draw(focus)
+}
+function details(b){
+ const d=story(b)
+ return `<small>假设 · ${context(b)}</small><h3>我能得到什么</h3><p>${d.gain}</p><h3>我得放下什么</h3><p>${d.cost}</p><h3>还说不准的事</h3><p>${d.risk}</p><h3>留给现在的我</h3><p>${d.question}</p>`
+}
+$('compare').onclick=()=>show('把几条路放在一起',`<div class="sheet"><p>${escapeHTML(state.scene)}</p><p class="muted">这些故事都依赖你的假设。换一种时间安排或支持条件，再看看代价。</p>
+<div class="compare">${state.branches.map((b,i)=>`<section style="--tint:${colors[i]}"><h2>${letter(i)} ／ ${escapeHTML(b.name)}</h2>${details(b)}<button class="outline" onclick="edit(false,${i})">改条件再试</button></section>`).join('')}</div></div>`,true)
+function openStory(i){
+ const b=state.branches[i],d=story(b)
+ const answers={
+  '你最舍不得什么？':['我也想和同学一起拿到第一张工牌。','我很怀念能临时起意出去走走的日子。','我想念下班后可以关掉工作消息的日子。','我有点舍不得那些晚饭后的散步。','我想念过去的老邻居。'][b.type]+'走这条路，'+d.cost,
+  '你最担心什么？':d.risk+'我想先弄清楚这件事，再决定要走多远。',
+  '我可以先试什么？':routes[b.type][6]+'我给自己定的前提是，'+time[b.t][0]+'，先按这个节奏试一周。'
+ }
+ show(escapeHTML(b.name),`<div class="sheet"><p class="story">「${d.diary}」</p>
+ <section style="--tint:${colors[i]}">${details(b)}</section>
+ <h3>问问另一个我</h3><p class="muted">点一句提问。回答来自离线预设，非大模型生成。自由想法可以写在下方。</p>
+ ${Object.keys(answers).map(q=>`<button class="outline" data-q="${q}" style="margin:5px 6px 5px 0">${q}</button>`).join('')}
+ <form id="note"><label>我的手记<textarea maxlength="200" rows="2" id="memo" placeholder="写下你还想问的事，或自己的回答"></textarea></label><div class="row"><span id="feedback" role="status"></span><button class="primary">记下来</button></div></form>
+ <div id="logs" aria-live="polite"></div></div>`)
+ function history(){
+  $('logs').innerHTML=b.logs.length?b.logs.slice().reverse().map(l=>`<div class="log"><small>${escapeHTML(l.context)}</small><p><b>${l.a?'我问':'手记'}　</b>${escapeHTML(l.q)}</p>${l.a?'<p><b>另一个我　</b>'+escapeHTML(l.a)+'</p>':''}</div>`).join(''):'<p class="muted">还没有记录。点上面的问题，听听这个我的回答。</p>'
+ }
+ function record(q,a){
+  if(b.logs.length>=50){$('feedback').textContent='本分支已满 50 条，请导出后新建试验。';return}
+  b.logs.push({q,a,context:state.scene+' ／ '+b.name+' ／ '+context(b)})
+  persist()
+  history()
+  render()
+  $('feedback').textContent=$('status').textContent
+  $('logs').scrollIntoView({block:'nearest'})
+  return true
+ }
+ modal.querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>record(btn.dataset.q,answers[btn.dataset.q]))
+ $('note').onsubmit=e=>{
+  e.preventDefault()
+  if(!$('memo').value.trim()) $('feedback').textContent='请先写点想法。'
+  else if(record($('memo').value.trim(),'')) $('memo').value=''
+ }
+ history()
+}
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+ a.download='分岔路-'+Date.now()+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file) return
+ e.target.value=''
+ try{
+  if(file.size>2000000) throw Error('文件超过 2 MB。')
+  const next=validate(JSON.parse(await file.text()))
+  if(confirm('用「'+next.scene+'」替换当前试验及记录？')) commit(next)
+ }catch(error){
+  show('导入失败',`<p class="sheet">${error instanceof SyntaxError?'文件不是有效的 JSON。':escapeHTML(error.message)} 当前试验已保留，请选择本应用导出的文件。</p>`)
+ }
+}
+try{
+ const saved=localStorage.getItem(key)
+ if(saved) state=validate(JSON.parse(saved))
+ $('status').textContent=saved?'已恢复本地试验':'示例试验 · 数据仅留在本机'
+}catch{
+ $('status').textContent='无法读取本地存档，正在显示示例。请检查浏览器存储或导入备份。'
+}
+render()
+</script>
+</html>
